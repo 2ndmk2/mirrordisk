@@ -83,6 +83,10 @@ Shared defaults live in `tests/config.py`.
 - `HTML_PARAMS`
 - `RESIDUAL_ANALYSIS_PARAMS`
 
+Set `MIRROR_DEFAULT_PARAMS["run_optimization"] = False` to skip fitting and use
+`pa_deg_initial`, `x_cen_initial`, and `vsys_initial` as-is when generating the
+mirror and residual products.
+
 ## Output
 
 Given `--output-root /path/to/output`, the pipeline writes:

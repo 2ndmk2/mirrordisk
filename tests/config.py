@@ -17,6 +17,7 @@ DEFAULT_TARGETS_CSV = Path(__file__).with_name("targets.csv")
 
 # Common mirror-fitting defaults shared across targets.
 MIRROR_DEFAULT_PARAMS = {
+    "run_optimization": True,
     "inp_max": 6.0,
     "n_points": 120,
     "vec_offsets": np.array([-1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2]),

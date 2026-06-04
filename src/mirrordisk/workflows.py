@@ -18,6 +18,7 @@ class MirrorProcessingConfig:
     pa_deg_initial: float = 0.0
     x_cen_initial: float = 0.0
     vsys_initial: float | None = None
+    run_optimization: bool = True
     inp_max: float = 6.0
     n_points: int = 120
     vec_offsets: np.ndarray = field(
@@ -112,6 +113,7 @@ def generate_mirror_products(
         vsys_init=config.vsys_initial,
         pa_init=pa_rad_initial,
         x_cen_init=config.x_cen_initial,
+        run_optimization=config.run_optimization,
         inp_max=config.inp_max,
         n_points=config.n_points,
         vec_offsets=config.vec_offsets,

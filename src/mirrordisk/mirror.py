@@ -5,7 +5,7 @@ import psutil
 from astropy.io import fits
 from mirrordisk import mirrordisk_make, mirrordisk_optimize
 
-def process_fits_file(original_fits, folder_to_mirror,  param_path, vsys_init =None, pa_init=0, x_cen_init =0,  inp_max = 6.0, n_points = 120, vec_offsets = np.array([-1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2]), dsharp =True, only_fitting = False):
+def process_fits_file(original_fits, folder_to_mirror,  param_path, vsys_init =None, pa_init=0, x_cen_init =0,  inp_max = 6.0, n_points = 120, vec_offsets = np.array([-1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2]), dsharp =True, only_fitting = False, run_optimization = True):
 
     basename = os.path.splitext(os.path.basename(original_fits))[0]
 
@@ -29,20 +29,24 @@ def process_fits_file(original_fits, folder_to_mirror,  param_path, vsys_init =N
     # — Extend this if you’d like to pass in an initial PA or other parameters
     initial_guess = [vsys_init, x_cen_init, pa_init]
 
-    # --- 3) Run optimization ---
     t0 = time.time()
-    result = mirrordisk_optimize.optimize_each_and_all(
-        initial_guess, xx_inp, yy_inp, cube_interp, vec_val_arr
-    )
-    # Save optimized parameters
-    np.save(param_path, result.x)
+    # --- 3) Run optimization or use the provided parameters directly ---
+    if run_optimization:
+        result = mirrordisk_optimize.optimize_each_and_all(
+            initial_guess, xx_inp, yy_inp, cube_interp, vec_val_arr
+        )
+        params = result.x
+    else:
+        params = np.asarray(initial_guess, dtype=float)
+
+    np.save(param_path, params)
     if only_fitting:
         return 0
 
     # --- 4) Generate mirror FITS file ---
     mirror_fits = os.path.join(folder_to_mirror, basename + "_mirror.fits")
     mirrordisk_make.make_mirrors_fits(
-        original_fits, mirror_fits, result.x, xx_inp, yy_inp, cube_interp
+        original_fits, mirror_fits, params, xx_inp, yy_inp, cube_interp
     )
 
     # --- 5) Generate residual FITS file ---
@@ -62,4 +66,3 @@ def process_fits_file(original_fits, folder_to_mirror,  param_path, vsys_init =N
         "mirror_fits": mirror_fits,
         "residual_fits": res_fits,
     }
-
