@@ -3,4 +3,4 @@ dist/
 *.ipynb_checkpoints/
 *.egg-info/
 __pycache__
-working/
+working/.DS_Store
