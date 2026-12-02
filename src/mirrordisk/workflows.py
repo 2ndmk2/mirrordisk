@@ -24,6 +24,8 @@ class MirrorProcessingConfig:
     vec_offsets: np.ndarray = field(
         default_factory=lambda: np.array([-1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2])
     )
+    # Fit region is a circle of radius min(inp_max, image half-width - edge_margin) [arcsec].
+    edge_margin: float = 0.3
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,7 @@ def generate_mirror_products(
         inp_max=config.inp_max,
         n_points=config.n_points,
         vec_offsets=config.vec_offsets,
+        edge_margin=config.edge_margin,
     )
 
 
@@ -230,10 +233,12 @@ def generate_isosurface_html(
 
     x_grid, y_grid, z_grid = np.meshgrid(x_r, x_r, vel_r, indexing="ij")
     data_convert = data_r.T.astype("float64")
-    vmin, vmax = np.percentile(data_convert[0], [20, 80])
+    # Pixels whose mirror falls outside the image are NaN in the residual cube.
+    vmin, vmax = np.nanpercentile(data_convert[0], [20, 80])
     contour_value = config.contour_sigma * np.std(
         data_convert[(data_convert > vmin) & (data_convert < vmax)]
     )
+    data_convert = np.nan_to_num(data_convert, nan=0.0)
     mirrordisk_res_ana.save_isosurface_html(
         x_grid,
         y_grid,

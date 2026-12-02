@@ -50,12 +50,12 @@ def compute_dendro_mask(data: np.ndarray,n_sigma: float,  min_npix: int) -> np.n
     """
     Compute dendrogram on the data cube; return a boolean mask of significant structures.
     """
-    # Estimate noise from first channel
-    vmin, vmax = np.percentile(data[0], [20, 80])
+    # Estimate noise from first channel (NaN = pixels whose mirror is outside the image)
+    vmin, vmax = np.nanpercentile(data[0], [20, 80])
     sigma = np.std(data[(data > vmin) & (data < vmax)])
 
     # Build dendrogram and aggregate leaf masks
-    d = Dendrogram.compute(data, min_value=n_sigma * sigma, min_npix=min_npix)
+    d = Dendrogram.compute(np.nan_to_num(data, nan=0.0), min_value=n_sigma * sigma, min_npix=min_npix)
     mask = np.zeros_like(data, dtype=bool)
     for leaf in d.leaves:
         mask |= leaf.get_mask()

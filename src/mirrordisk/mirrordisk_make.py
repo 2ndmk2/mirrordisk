@@ -176,7 +176,26 @@ def make_coordinate_for_interpolation(lim_max, n_points):
     xx_inp, yy_inp = np.meshgrid(x_inp, y_inp)
     return xx_inp, yy_inp
 
-def make_interpolator_for_v_x_y_channel(velocity_axis, x_coord_arcsec, data):
+def make_circular_coordinate_for_interpolation(r_max, n_points):
+    """
+    Grid points (same spacing as make_coordinate_for_interpolation) restricted to r <= r_max.
+
+    A reflection about a line through the origin preserves the distance from the origin,
+    so the mirrored points of a disk of radius r_max stay within r_max (up to twice the
+    line's offset from the origin). Evaluating the asymmetry only on this disk therefore
+    never compares against pixels outside the image, unlike a square grid whose corners
+    (at sqrt(2) * r_max) get mirrored out of the field.
+
+    Returns
+    -------
+    xx_inp, yy_inp : numpy.ndarray
+        1D arrays of the x and y coordinates of the points inside the circle.
+    """
+    xx, yy = make_coordinate_for_interpolation(r_max, n_points)
+    inside = np.hypot(xx, yy) <= r_max
+    return xx[inside], yy[inside]
+
+def make_interpolator_for_v_x_y_channel(velocity_axis, x_coord_arcsec, data, fill_value=np.nan):
     """
     Create an interpolator for the given data.
 
@@ -188,13 +207,17 @@ def make_interpolator_for_v_x_y_channel(velocity_axis, x_coord_arcsec, data):
         Array of x-coordinates in arcseconds.
     data : numpy.ndarray
         Image data array.
+    fill_value : float or None
+        Value returned outside the data cube. Default NaN: points mirrored out of the
+        image are marked as unknown. (None = linear extrapolation, which amplifies the
+        noise gradient at the image edge and biased the old fits.)
 
     Returns
     -------
     interpolator : scipy.interpolate.RegularGridInterpolator
         Interpolator for the data.
     """
-    interpolator = RegularGridInterpolator((velocity_axis, x_coord_arcsec, x_coord_arcsec), data, bounds_error=False, fill_value=None)
+    interpolator = RegularGridInterpolator((velocity_axis, x_coord_arcsec, x_coord_arcsec), data, bounds_error=False, fill_value=fill_value)
     return interpolator
 
 
