@@ -24,7 +24,8 @@ If ``--dataset`` is omitted, every row in the CSV is processed in order.
 Target table
 ------------
 
-The target CSV must include the following columns:
+The target CSV has the following columns (``source_name``, ``r_interp``,
+``n_points``, and ``vec_offsets`` are optional):
 
 .. list-table::
    :header-rows: 1
@@ -33,27 +34,48 @@ The target CSV must include the following columns:
      - Meaning
    * - ``source_name``
      - Target identifier used for dataset selection and output subdirectories.
+       Optional; default is the FITS file name without ``.fits`` / ``.image``.
    * - ``source_fits_path``
-     - Full path to the input FITS cube.
+     - Path to the input FITS cube (relative paths are resolved relative to
+       the CSV's folder).
    * - ``pa_deg_initial``
      - Initial position angle in degrees for the mirror fitting.
    * - ``x_cen_initial``
      - Initial center offset in arcsec along the fitted symmetry-axis intercept.
    * - ``vsys_initial``
      - Initial systemic velocity in km/s. Leave blank to estimate it from the cube.
+   * - ``r_interp``
+     - Optional. Radius in arcsec of the circular fit region (overrides
+       ``inp_max``; a column named ``inp_max`` is also accepted).
+   * - ``n_points``
+     - Optional. Grid points across the diameter of the fit region.
+   * - ``vec_offsets``
+     - Optional. Velocity offsets in km/s from ``vsys_initial``, written as
+       ``start:stop:step`` (stop included, e.g. ``-1.4:-0.2:0.2``) or as a
+       ``;``-separated list (e.g. ``-2.0;-1.8;-1.0;-0.8``).
+
+A blank optional cell, or a missing column, falls back to
+``MIRROR_DEFAULT_PARAMS`` in the config, so the config values act as defaults
+and the CSV values as per-target overrides. Lines starting with ``#`` are
+ignored (e.g. to disable a target). Rows that cannot be parsed are skipped
+with a warning; if the same ``source_name`` appears twice, the later row wins.
 
 Example:
 
 .. code:: text
 
-   source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial
-   J1615,/Volumes/T7 Shield/exoalma_for_code/J1615_12CO_high-res.image.fits,142.0,0.0,
+   source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial,r_interp,n_points,vec_offsets
+   J1615,/Volumes/T7 Shield/exoalma_for_code/J1615_12CO_high-res.image.fits,142.0,0.0,,,,
+   IMLup,/path/to/IMLup_cube.fits,144.5,0.0,4.5,6.0,240,-1.4:-0.2:0.2
+   #HD97048,/path/to/HD97048_cube.fits,2.84,0.0,4.55,,,
 
 Common parameters in ``tests2/config.py``
 -----------------------------------------
 
 ``MIRROR_DEFAULT_PARAMS``
-   Shared defaults for the mirror fitting stage.
+   Shared defaults for the mirror fitting stage. ``inp_max``, ``n_points``,
+   and ``vec_offsets`` can be overridden per target in the CSV
+   (``r_interp``, ``n_points``, ``vec_offsets``).
 
 ``inp_max``
    This parameter determines the spatial extent used in the mirror fitting.
@@ -80,6 +102,10 @@ Common parameters in ``tests2/config.py``
    These velocity offsets are measured relative to ``vsys_initial``, and
    the fitting velocities are computed as ``v = vsys_initial + vec_offsets``.
    Avoid channels contaminated by, e.g., foreground cloud absorption.
+   Negative offsets alone are sufficient: each channel ``v`` is compared with
+   the mirrored channel ``2 vsys - v``, so both sides of ``vsys`` are used.
+   Positive offsets only re-count the same channel pairs, and the config
+   warns if any are given.
 
 Fitting details
    The cost is the sum over the fitting velocities of

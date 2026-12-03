@@ -9,6 +9,7 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \geometry{a4paper, margin=2.5cm}
+\setlength{\emergencystretch}{3em} % avoid overfull lines from long \texttt words
 
 \hypersetup{
     colorlinks=true,
@@ -202,26 +203,38 @@ These dependencies are listed in \texttt{setup.py} and \texttt{requirements.txt}
 \section{Target CSV format \label{sec:format_data}}
 The pipeline expects a target CSV table describing one or more FITS spectral-line cubes. The CSV must include the following columns:
 \begin{itemize}
-    \item \textbf{source\_name}: dataset identifier used by \texttt{--dataset} and output naming.
-    \item \textbf{source\_fits\_path}: full path to the input FITS cube.
+    \item \textbf{source\_fits\_path}: path to the input FITS cube. A relative path is resolved relative to the folder of the CSV.
     \item \textbf{pa\_deg\_initial}: initial position angle in degrees.
     \item \textbf{x\_cen\_initial}: initial center offset in arcsec.
     \item \textbf{vsys\_initial}: initial systemic velocity in km/s. This may be left blank to estimate it from the cube.
 \end{itemize}
+The following columns are optional:
+\begin{itemize}
+    \item \textbf{source\_name}: dataset identifier used by \texttt{--dataset} and output naming. If omitted, it is the FITS file name without \texttt{.fits} / \texttt{.image}.
+    \item \textbf{r\_interp}: radius in arcsec of the circular fit region; it overrides \texttt{inp\_max} (Section~\ref{sec:mirror_fitting}). A column named \texttt{inp\_max} is also accepted.
+    \item \textbf{n\_points}: number of grid points across the diameter of the fit region; it overrides \texttt{n\_points}.
+    \item \textbf{vec\_offsets}: velocity offsets in km/s from \texttt{vsys\_initial} used in the fit; it overrides \texttt{vec\_offsets}. It is written in one cell either as a range \texttt{start:stop:step} (the stop value is included; e.g.\ \texttt{-1.4:-0.2:0.2} gives $-1.4, -1.2, \ldots, -0.2$) or as a list separated by semicolons (e.g.\ \texttt{-2.0;-1.8;-1.0;-0.8}), which allows gaps such as absorbed channels to be skipped.
+\end{itemize}
+A blank cell in an optional column, or a missing column, falls back to the shared default in \texttt{MIRROR\_DEFAULT\_PARAMS} of the config file. In other words, the config file gives the defaults and the CSV gives per-target overrides. Lines starting with \texttt{\#} are ignored, which can be used to disable a target. Rows that cannot be parsed (e.g.\ a missing comma) are skipped with a warning, and if the same \texttt{source\_name} appears twice, the later row is used.
 
 An example is
+{\footnotesize
 \begin{verbatim}
-source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial
-J1615,/path/to/J1615_cube.fits,146,0,4.7
+source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial,r_interp,n_points,vec_offsets
+J1615,/path/to/J1615_cube.fits,146,0,4.7,,,
+IMLup,/path/to/IMLup_cube.fits,144.5,0,4.5,6.0,240,-1.4:-0.2:0.2
+#HD97048,/path/to/HD97048_cube.fits,2.84,0,4.55,,,
 \end{verbatim}
+}
+Here J1615 uses all the shared defaults, IMLup sets the fit region and channels explicitly, and HD97048 is disabled.
 
 The repository example is \texttt{tests/targets.csv}. The current examples assume local FITS paths; the repository does not bundle the data cubes.
 
 \section{Configuration in \texttt{tests/config.py}}
 \texttt{tests/config.py} combines target-specific CSV values with shared defaults.
 
-\subsection{Mirror fitting}
-\texttt{MIRROR\_DEFAULT\_PARAMS} controls the mirror fitting step:
+\subsection{Mirror fitting \label{sec:mirror_fitting}}
+\texttt{MIRROR\_DEFAULT\_PARAMS} controls the mirror fitting step. The values of \texttt{inp\_max}, \texttt{n\_points}, and \texttt{vec\_offsets} given here are defaults; they can be overridden per target by the CSV columns \texttt{r\_interp}, \texttt{n\_points}, and \texttt{vec\_offsets} (Section~\ref{sec:format_data}).
 \begin{itemize}
     \item The fitted parameters are \textbf{systemic velocity} $v_{\rm sys}$, \textbf{center offset} $x_{\rm cen}$, and \textbf{position angle} PA.
     \item Here, $x_{\rm cen}$ is the \textbf{$x$-intercept of the minor axis}, that is, the \textbf{$\Delta$RA offset} in arcsec where the minor-axis line crosses $y=0$. It is not a full two-dimensional disk-center coordinate.
@@ -234,7 +247,7 @@ The repository example is \texttt{tests/targets.csv}. The current examples assum
     in arcsec around the image center, where $r_{\rm image}$ is the half-width of the image. A reflection across a line through the center preserves the distance from the center, so the mirrored points of this circle stay inside the image. (A square region of half-width \texttt{inp\_max} would not: its corners, at $\sqrt{2}\,\texttt{inp\_max}$, are mirrored outside the field when the field is small.) If \texttt{inp\_max} is clipped, the value of $r_{\rm eval}$ is printed.
     \item \textbf{n\_points}: this parameter determines the spatial sampling of the fitting grid. It is the number of interpolation samples across the diameter $2r_{\rm eval}$, i.e. the grid spacing is $2r_{\rm eval}/(\texttt{n\_points}-1)$. Larger values produce a finer grid for the fitting. It is recommended to keep the spacing smaller than the beam.
     \item \textbf{edge\_margin} (default 0.3 arcsec): margin between the evaluation circle and the image edge. It leaves room for the offset of the mirror axis from the image center; the mirrored points stay inside the image as long as this offset is smaller than $\texttt{edge\_margin}/2$.
-    \item \textbf{vec\_offsets}: this parameter determines the velocities used in the mirror fitting. These are velocity offsets in km/s relative to \texttt{vsys\_initial}, and the fitting velocities are computed as $v = \texttt{vsys\_initial} + \texttt{vec\_offsets}$. Channels contaminated by, e.g., foreground cloud absorption should be avoided, because they make the cost nearly flat in $v_{\rm sys}$.
+    \item \textbf{vec\_offsets}: this parameter determines the velocities used in the mirror fitting. These are velocity offsets in km/s relative to \texttt{vsys\_initial}, and the fitting velocities are computed as $v = \texttt{vsys\_initial} + \texttt{vec\_offsets}$. Channels contaminated by, e.g., foreground cloud absorption should be avoided, because they make the cost nearly flat in $v_{\rm sys}$. Negative offsets alone are sufficient: each channel $v$ is compared with the mirrored channel $2v_{\rm sys} - v$, so both sides of $v_{\rm sys}$ enter the cost. Positive offsets only re-count the same channel pairs, and the config prints a warning if any are given. The offsets are measured from \texttt{vsys\_initial}, not from the fitted $v_{\rm sys}$, so a good initial value is recommended.
 \end{itemize}
 
 The minimized cost is

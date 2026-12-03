@@ -3,9 +3,9 @@
 \contentsline {chapter}{\numberline {3}Input and Configuration }{5}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Target CSV format }{5}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Configuration in \texttt {tests/config.py}}{5}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Mirror fitting}{5}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Channel maps}{6}{subsection.3.2.2}%
-\contentsline {subsection}{\numberline {3.2.3}3D HTML residual view}{6}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.1}Mirror fitting }{6}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Channel maps}{7}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}3D HTML residual view}{7}{subsection.3.2.3}%
 \contentsline {subsection}{\numberline {3.2.4}Residual analysis}{7}{subsection.3.2.4}%
 \contentsline {chapter}{\numberline {4}Run scripts }{8}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Quick start}{8}{section.4.1}%

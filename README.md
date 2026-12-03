@@ -59,24 +59,38 @@ Available steps:
 
 `--targets-csv` must include:
 
-- `source_name`
-- `source_fits_path`
+- `source_fits_path` (relative paths are resolved relative to the CSV's folder)
 - `pa_deg_initial`
 - `x_cen_initial`
-- `vsys_initial`
+- `vsys_initial` (blank: estimated from the cube)
+
+Optional columns (a blank cell or missing column falls back to
+`MIRROR_DEFAULT_PARAMS` in `tests/config.py`):
+
+- `source_name`: default is the FITS file name without `.fits` / `.image`
+- `r_interp`: radius [arcsec] of the circular fit region (= `inp_max`; a column
+  named `inp_max` is also accepted)
+- `n_points`: grid points across the diameter of the fit region
+- `vec_offsets`: velocity offsets [km/s] from `vsys_initial` used in the fit,
+  written as `start:stop:step` (stop included, e.g. `-1.4:-0.2:0.2`) or as a
+  `;`-separated list (e.g. `-2.0;-1.8;-1.0;-0.8`)
+
+Lines starting with `#` are ignored (e.g. to disable a target). Rows that cannot
+be parsed are skipped with a warning.
 
 Example:
 
 ```csv
-source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial
-J1615,/path/to/J1615_cube.fits,146,0,4.7
+source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial,r_interp,n_points,vec_offsets
+J1615,/path/to/J1615_cube.fits,146,0,4.7,,,
+IMLup,/path/to/IMLup_cube.fits,144.5,0,4.5,6.0,240,-1.4:-0.2:0.2
+#HD97048,/path/to/HD97048_cube.fits,2.84,0,4.55,,,
 ```
-
-If `vsys_initial` is blank, it is estimated from the cube.
 
 ## Config
 
-Shared defaults live in `tests/config.py`.
+Shared defaults live in `tests/config.py`; per-target values in the CSV
+(see above) override `MIRROR_DEFAULT_PARAMS`.
 
 - `MIRROR_DEFAULT_PARAMS`
 - `CHANNEL_MAP_PARAMS`
