@@ -67,7 +67,7 @@ def compute_moments(masked: np.ndarray, vel_r: np.ndarray):
     Compute zeroth (integrated intensity) and first (intensity-weighted
     velocity) moments from masked data cube.
     """
-    dv = vel_r[1] - vel_r[0]
+    dv = np.abs(vel_r[1] - vel_r[0])  # velocity axis may be descending (positive CDELT3 in frequency)
     m0 = np.nansum(masked, axis=0) * dv
     m1 = (np.nansum(masked * vel_r[:, None, None], axis=0) * dv) / (m0 + 1e-30)
     return m0, m1
@@ -80,7 +80,7 @@ def compute_moment_n(masked: np.ndarray, vel_r: np.ndarray, n: int, normalize: b
     If normalize is True, returns the intensity-weighted moment
     sum(I * v^n) / sum(I). Otherwise returns the raw moment sum(I * v^n) dv.
     """
-    dv = vel_r[1] - vel_r[0]
+    dv = np.abs(vel_r[1] - vel_r[0])  # velocity axis may be descending (positive CDELT3 in frequency)
     numerator = np.nansum(masked * vel_r[:, None, None] ** n, axis=0) * dv
     if not normalize:
         return numerator
