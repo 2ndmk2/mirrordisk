@@ -227,10 +227,23 @@ The repository example is \texttt{tests/targets.csv}. The current examples assum
     \item Here, $x_{\rm cen}$ is the \textbf{$x$-intercept of the minor axis}, that is, the \textbf{$\Delta$RA offset} in arcsec where the minor-axis line crosses $y=0$. It is not a full two-dimensional disk-center coordinate.
     \item Their initial values come from the target CSV columns \texttt{vsys\_initial}, \texttt{x\_cen\_initial}, and \texttt{pa\_deg\_initial}.
     \item \textbf{run\_optimization}: if this is set to \texttt{True}, the code optimizes $v_{\rm sys}$, $x_{\rm cen}$, and PA from those initial values. If it is set to \texttt{False}, the code skips the fitting step and uses \texttt{vsys\_initial}, \texttt{x\_cen\_initial}, and \texttt{pa\_deg\_initial} directly to generate the mirrored and residual cubes.
-    \item \textbf{inp\_max}: this parameter determines the spatial extent used in the mirror fitting. The interpolation grid is built over $-\,\texttt{inp\_max} \le x, y \le \texttt{inp\_max}$ in arcsec, so it sets the half-width of the fitted square region on the sky.
-    \item \textbf{n\_points}: this parameter determines the spatial sampling of the fitting grid. It is the number of interpolation samples on each spatial axis, so larger values produce a finer grid for the fitting.
-    \item \textbf{vec\_offsets}: this parameter determines the velocities used in the mirror fitting. These are velocity offsets in km/s relative to \texttt{vsys\_initial}, and the fitting velocities are computed as $v = \texttt{vsys\_initial} + \texttt{vec\_offsets}$.
+    \item \textbf{inp\_max}: this parameter determines the spatial extent used in the mirror fitting. The asymmetry is evaluated on grid points inside a \textbf{circle} of radius
+    \begin{equation}
+        r_{\rm eval} = \min\left(\texttt{inp\_max},\; r_{\rm image} - \texttt{edge\_margin}\right)
+    \end{equation}
+    in arcsec around the image center, where $r_{\rm image}$ is the half-width of the image. A reflection across a line through the center preserves the distance from the center, so the mirrored points of this circle stay inside the image. (A square region of half-width \texttt{inp\_max} would not: its corners, at $\sqrt{2}\,\texttt{inp\_max}$, are mirrored outside the field when the field is small.) If \texttt{inp\_max} is clipped, the value of $r_{\rm eval}$ is printed.
+    \item \textbf{n\_points}: this parameter determines the spatial sampling of the fitting grid. It is the number of interpolation samples across the diameter $2r_{\rm eval}$, i.e. the grid spacing is $2r_{\rm eval}/(\texttt{n\_points}-1)$. Larger values produce a finer grid for the fitting. It is recommended to keep the spacing smaller than the beam.
+    \item \textbf{edge\_margin} (default 0.3 arcsec): margin between the evaluation circle and the image edge. It leaves room for the offset of the mirror axis from the image center; the mirrored points stay inside the image as long as this offset is smaller than $\texttt{edge\_margin}/2$.
+    \item \textbf{vec\_offsets}: this parameter determines the velocities used in the mirror fitting. These are velocity offsets in km/s relative to \texttt{vsys\_initial}, and the fitting velocities are computed as $v = \texttt{vsys\_initial} + \texttt{vec\_offsets}$. Channels contaminated by, e.g., foreground cloud absorption should be avoided, because they make the cost nearly flat in $v_{\rm sys}$.
 \end{itemize}
+
+The minimized cost is
+\begin{equation}
+    C(v_{\rm sys}, x_{\rm cen}, \mathrm{PA}) = \sum_{v} \frac{1}{\sigma_v^2} \sum_{(x, y),\, r \le r_{\rm eval}} \left[ I(v, x, y) - I(2v_{\rm sys} - v, x_{\rm sym}, y_{\rm sym}) \right]^2,
+\end{equation}
+where $\sigma_v$ is the standard deviation of $I(v, x, y)$ over the evaluation points and the cube is linearly interpolated. Outside the cube the interpolator returns NaN (no extrapolation); if any compared point falls outside the cube, $C = \infty$, so such parameters are rejected by the optimizer. If $C$ is not finite at the initial guess (e.g. NaN pixels in the data within $r_{\rm eval}$, or $2v_{\rm sys} - v$ outside the velocity axis), the code stops with an error.
+
+The cost is minimized with the Nelder--Mead method in three stages: (1) $v_{\rm sys}$ only, (2) $x_{\rm cen}$ only, and (3) all three parameters jointly. The initial simplex steps are 0.1~km/s for $v_{\rm sys}$, 0.05~arcsec for $x_{\rm cen}$, and $3^\circ$ for PA (\texttt{mirrordisk\_optimize.DEFAULT\_SIMPLEX\_STEPS}). The fitted parameters, the cost before and after the fit, the convergence flag, and the number of iterations are printed for each target.
 
 \subsection{Channel maps}
 \texttt{CHANNEL\_MAP\_PARAMS} controls output for channel-map plotters
@@ -329,6 +342,7 @@ Mirror products are named from the input FITS stem:
     \item In the current implementation, $x_{\rm cen}$ means the \textbf{minor-axis $x$-intercept}, namely the $\Delta$RA position where the minor axis crosses $y=0$.
     \item The initial guesses are taken from \texttt{vsys\_initial}, \texttt{x\_cen\_initial}, and \texttt{pa\_deg\_initial} in the target CSV.
     \item Writes optimized parameters and generates mirrored and residual FITS cubes.
+    \item Pixels whose mirrored position (or mirrored velocity $2v_{\rm sys} - v$) lies outside the cube are set to NaN in the mirrored and residual cubes. They typically appear near the image corners and in channels far from $v_{\rm sys}$. The \texttt{html} and \texttt{residuals} steps ignore these pixels when estimating the noise and treat them as zero residual.
 \end{itemize}
 
 \subsection{\texttt{channel\_maps}}

@@ -57,19 +57,41 @@ Common parameters in ``tests2/config.py``
 
 ``inp_max``
    This parameter determines the spatial extent used in the mirror fitting.
-   The interpolation grid is built over
-   ``-inp_max <= x, y <= inp_max`` in arcsec, so it sets the half-width
-   of the fitted square region on the sky.
+   The asymmetry is evaluated on grid points inside a circle of radius
+   ``r_eval = min(inp_max, image half-width - edge_margin)`` in arcsec.
+   A reflection across a line through the center preserves the distance
+   from the center, so the mirrored points stay inside the image (the
+   corners of a square region would be mirrored outside a small field).
+   If ``inp_max`` is clipped, ``r_eval`` is printed.
 
 ``n_points``
    This parameter determines the spatial sampling of the fitting grid.
-   It is the number of interpolation samples on each spatial axis, so
-   larger values produce a finer grid for the fitting.
+   It is the number of interpolation samples across the diameter
+   ``2 * r_eval``, so the grid spacing is ``2 * r_eval / (n_points - 1)``.
+   Larger values produce a finer grid; keep the spacing below the beam.
+
+``edge_margin``
+   Margin in arcsec (default ``0.3``) between the evaluation circle and
+   the image edge. It leaves room for the offset of the mirror axis from
+   the image center (up to ``edge_margin / 2``).
 
 ``vec_offsets``
    This parameter determines the velocities used in the mirror fitting.
    These velocity offsets are measured relative to ``vsys_initial``, and
    the fitting velocities are computed as ``v = vsys_initial + vec_offsets``.
+   Avoid channels contaminated by, e.g., foreground cloud absorption.
+
+Fitting details
+   The cost is the sum over the fitting velocities of
+   ``|I(v) - I_mirror(2 vsys - v)|^2 / std(I(v))^2`` on the evaluation
+   circle. The cube is not extrapolated: outside it the interpolator
+   returns NaN, the cost becomes ``inf``, and such parameters are
+   rejected. The cost is minimized with Nelder-Mead in three stages
+   (``vsys``; ``x_cen``; all jointly) with initial simplex steps of
+   0.1 km/s, 0.05 arcsec, and 3 deg. The fitted parameters, the cost
+   before and after, ``success``, and ``nit`` are printed per target.
+   Pixels whose mirror falls outside the cube are NaN in the
+   ``_mirror.fits`` and ``_res.fits`` outputs.
 
 ``CHANNEL_MAP_PARAMS``
    Parameters for PDF channel map generation.

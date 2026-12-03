@@ -87,6 +87,13 @@ Set `MIRROR_DEFAULT_PARAMS["run_optimization"] = False` to skip fitting and use
 `pa_deg_initial`, `x_cen_initial`, and `vsys_initial` as-is when generating the
 mirror and residual products.
 
+The mirror fit compares points inside a circle of radius
+`min(inp_max, image half-width - edge_margin)` (arcsec; `edge_margin` defaults to
+0.3) so that mirrored points never leave the image, and the cube is not
+extrapolated. Pixels whose mirror falls outside the cube are NaN in
+`_mirror.fits` / `_res.fits`. The fitted parameters, cost, and convergence flag
+are printed for each target. See the PDF manual for details.
+
 ## Output
 
 Given `--output-root /path/to/output`, the pipeline writes:
