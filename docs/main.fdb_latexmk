@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1796258718 "main.aux" "main.bbl" "main" 1796258737 0
+["bibtex main"] 1796260161 "main.aux" "main.bbl" "main" 1796260161 0
   "./aasjournal.bst" 1777361192 36130 1e2d4614828005814bd64e3c665b8e99 ""
   "./ref.bib" 1777361192 2495 e0fd500e7bb459b1da676096d893e04d ""
-  "main.aux" 1796258737 4272 bc39ca65afe7bfbf598548cde26ebfe7 "pdflatex"
+  "main.aux" 1796260161 6301 455cf5bd97347a23714fa959142a03eb "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796258736 "main.tex" "main.pdf" "main" 1796258737 0
+["pdflatex"] 1796260161 "main.tex" "main.pdf" "main" 1796260161 0
   "/usr/local/texlive/2023/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2023/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2023/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -192,11 +192,12 @@
   "/usr/local/texlive/2023/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1704871551 4623355 b8cad38412faebe1ce5b780a45db67bd ""
   "/usr/local/texlive/2023/texmf-var/web2c/pdftex/pdflatex.fmt" 1704871418 7883455 dc92b848b172eb4067b1026117a8ca20 ""
   "/usr/local/texlive/2023/texmf.cnf" 1678822455 577 1b2b1af17af2508fb20dd85783af4050 ""
-  "main.aux" 1796258737 4272 bc39ca65afe7bfbf598548cde26ebfe7 "pdflatex"
-  "main.bbl" 1796258718 423 d77541692561a4e688805564dd21765b "bibtex main"
-  "main.out" 1796258737 2523 1480dfc9bd825b2d35ee6d6f4f19783d "pdflatex"
-  "main.tex" 1796258736 22563 01bd6968d42e4b2df8a02fb5dd1cffb9 ""
-  "main.toc" 1796258737 1611 5225e6ec5ca48688173f4729b0ca8750 "pdflatex"
+  "figures/mirror_fit_geometry.pdf" 1796260140 406731 8d00991fd3b1148bee9f1714664d073c ""
+  "main.aux" 1796260161 6301 455cf5bd97347a23714fa959142a03eb "pdflatex"
+  "main.bbl" 1796260161 423 d77541692561a4e688805564dd21765b "bibtex main"
+  "main.out" 1796260161 2523 1480dfc9bd825b2d35ee6d6f4f19783d "pdflatex"
+  "main.tex" 1796260160 25478 6be70da46bf38b2719a678e66252a8c7 ""
+  "main.toc" 1796260161 1618 24d0b4c0f8b152b1ac227ced4abddbf1 "pdflatex"
   (generated)
   "main.aux"
   "main.log"

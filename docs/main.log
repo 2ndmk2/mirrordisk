@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex 2024.1.10)  3 DEC 2026 09:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex 2024.1.10)  3 DEC 2026 10:09
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -734,38 +734,45 @@ LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <14.4> not available
 (Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 233.
 [5
 
-] [6] [7]
+] [6]
+<figures/mirror_fit_geometry.pdf, id=170, 1023.5772pt x 406.91081pt>
+File: figures/mirror_fit_geometry.pdf Graphic file (type pdf)
+<use figures/mirror_fit_geometry.pdf>
+Package pdftex.def Info: figures/mirror_fit_geometry.pdf  used on input line 26
+9.
+(pdftex.def)             Requested size: 455.24411pt x 180.9785pt.
+ [7 <./figures/mirror_fit_geometry.pdf>] [8]
 Chapter 4.
-[8
+[9
 
 ]
 LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <12> not available
-(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 352.
+(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 365.
 
-Underfull \hbox (badness 1033) in paragraph at lines 382--383
+Underfull \hbox (badness 1033) in paragraph at lines 395--396
 []\OT1/cmr/m/n/10 The ex-am-ples as-sume \OT1/cmtt/m/n/10 pip install . \OT1/cm
 r/m/n/10 or \OT1/cmtt/m/n/10 pip install -e . \OT1/cmr/m/n/10 has al-ready been
  run, so
  []
 
-(./main.bbl [9]
+(./main.bbl [10]
 
 Package natbib Warning: Empty `thebibliography' environment on input line 8.
 
-) [10
+) [11
 
 ] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 1480DFC9BD825B2D35EE6D6F4F19783D;2523.
  ) 
 Here is how much of TeX's memory you used:
- 20616 strings out of 476025
- 384622 string characters out of 5790017
- 1866388 words of memory out of 5000000
- 40670 multiletter control sequences out of 15000+600000
+ 20627 strings out of 476025
+ 384929 string characters out of 5790017
+ 1867388 words of memory out of 5000000
+ 40677 multiletter control sequences out of 15000+600000
  528311 words of font info for 92 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,9n,89p,839b,744s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,9n,89p,1093b,744s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2023/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2023/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2023/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><
@@ -784,10 +791,10 @@ ve/2023/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive
 23/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/local/texlive/202
 3/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb></usr/local/texlive/2023/
 texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on main.pdf (11 pages, 233977 bytes).
+Output written on main.pdf (12 pages, 641723 bytes).
 PDF statistics:
- 274 PDF objects out of 1000 (max. 8388607)
- 222 compressed objects within 3 object streams
- 42 named destinations out of 1000 (max. 500000)
- 173 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 353 PDF objects out of 1000 (max. 8388607)
+ 239 compressed objects within 3 object streams
+ 44 named destinations out of 1000 (max. 500000)
+ 178 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -83,7 +83,7 @@ Example:
 ```csv
 source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial,r_interp,n_points,vec_offsets
 J1615,/path/to/J1615_cube.fits,146,0,4.7,,,
-IMLup,/path/to/IMLup_cube.fits,144.5,0,4.5,6.0,240,-1.4:-0.2:0.2
+TWHya,/path/to/TWHya_cube.fits,152.0,0,2.84,6.0,240,-1.4:-0.2:0.2
 #HD97048,/path/to/HD97048_cube.fits,2.84,0,4.55,,,
 ```
 

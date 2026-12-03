@@ -222,11 +222,11 @@ An example is
 \begin{verbatim}
 source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial,r_interp,n_points,vec_offsets
 J1615,/path/to/J1615_cube.fits,146,0,4.7,,,
-IMLup,/path/to/IMLup_cube.fits,144.5,0,4.5,6.0,240,-1.4:-0.2:0.2
+TWHya,/path/to/TWHya_cube.fits,152.0,0,2.84,6.0,240,-1.4:-0.2:0.2
 #HD97048,/path/to/HD97048_cube.fits,2.84,0,4.55,,,
 \end{verbatim}
 }
-Here J1615 uses all the shared defaults, IMLup sets the fit region and channels explicitly, and HD97048 is disabled.
+Here J1615 uses all the shared defaults, TWHya sets the fit region and channels explicitly, and HD97048 is disabled.
 
 The repository example is \texttt{tests/targets.csv}. The current examples assume local FITS paths; the repository does not bundle the data cubes.
 
@@ -257,6 +257,19 @@ The minimized cost is
 where $\sigma_v$ is the standard deviation of $I(v, x, y)$ over the evaluation points and the cube is linearly interpolated. Outside the cube the interpolator returns NaN (no extrapolation); if any compared point falls outside the cube, $C = \infty$, so such parameters are rejected by the optimizer. If $C$ is not finite at the initial guess (e.g. NaN pixels in the data within $r_{\rm eval}$, or $2v_{\rm sys} - v$ outside the velocity axis), the code stops with an error.
 
 The cost is minimized with the Nelder--Mead method in three stages: (1) $v_{\rm sys}$ only, (2) $x_{\rm cen}$ only, and (3) all three parameters jointly. The initial simplex steps are 0.1~km/s for $v_{\rm sys}$, 0.05~arcsec for $x_{\rm cen}$, and $3^\circ$ for PA (\texttt{mirrordisk\_optimize.DEFAULT\_SIMPLEX\_STEPS}). The fitted parameters, the cost before and after the fit, the convergence flag, and the number of iterations are printed for each target.
+
+Figure~\ref{fig:fit_geometry} illustrates the fit on real data. For a point P in channel $v$ (panel a), the cost compares its intensity with that of the mirrored point P$'$ in channel $2v_{\rm sys} - v$ (panel b). The mirrored channel generally falls between two observed channels, so it is obtained by linear interpolation along the velocity axis, exactly as in the fit. When $v_{\rm sys}$, PA, and $x_{\rm cen}$ are correct, the emission pattern in panel (a), reflected across the minor axis (green line), coincides with that in panel (b). The cost sums the squared difference over all grid points inside the blue circle and over all channels given by \texttt{vec\_offsets}.
+
+Panel (c) shows why the fit region is a circle. The reflection of a square region aligned with the RA/Dec axes is the same square rotated by twice the angle of the mirror axis, so for a general PA its corners are mapped outside a small field (here to $(-3.5'', +7.8'')$ for a field of half-width $6.39''$; the J1615 cube itself covers $\pm 12.8''$, so panel (c) is drawn for this smaller field). Before the fix, such points were evaluated by linear extrapolation of the edge noise, which could dominate the cost and bias PA by several degrees. A circle centered on the origin is mapped onto itself for any PA, so all mirrored points stay inside the image.
+
+The origin (the center of the circle and the reference of $x_{\rm cen}$) is the \textbf{geometric center of the image array}, $x = y = 0$ at pixel $((N-1)/2, (N-1)/2)$ (0-based); it is not the FITS reference pixel \texttt{CRPIX}. For images made by CASA, the two differ by half a pixel, which is negligible. If the star is far from the array center, the circle is not centered on the disk and $x_{\rm cen}$ can only absorb the offset perpendicular to the mirror axis, so the cube should be re-centered on the star beforehand.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/mirror_fit_geometry.pdf}
+\caption{Geometry of the mirror fit for J1615 (exoALMA $^{12}$CO fiducial cube) with the fitted parameters ($v_{\rm sys} = 4.748$~km/s, PA $= 325.4^\circ$, $x_{\rm cen} = +0.052''$). Axes follow the channel-map convention ($\Delta$RA increases to the left). Blue circle: fit region $r \le r_{\rm eval}$. Green line: mirror axis (disk minor axis). Plus sign: origin (geometric center of the image array). (a) Channel $v = v_{\rm sys} - 0.60$~km/s with a point P and its mirror P$'$. (b) Channel $2v_{\rm sys} - v$ (interpolated), where P$'$ is evaluated. (c) Schematic for a small field of half-width $6.39''$ (black square) with the same PA: the old square region of half-width $6''$ (dashed) and its mirror image (shaded); a corner is mapped outside the field, whereas the circle is mapped onto itself. Made with \texttt{docs/make\_fit\_geometry\_figure.py --dataset J1615\_12CO\_fiducial --for-doc --field 6.39}.}
+\label{fig:fit_geometry}
+\end{figure}
 
 \subsection{Channel maps}
 \texttt{CHANNEL\_MAP\_PARAMS} controls output for channel-map plotters

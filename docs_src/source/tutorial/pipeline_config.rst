@@ -66,7 +66,7 @@ Example:
 
    source_name,source_fits_path,pa_deg_initial,x_cen_initial,vsys_initial,r_interp,n_points,vec_offsets
    J1615,/Volumes/T7 Shield/exoalma_for_code/J1615_12CO_high-res.image.fits,142.0,0.0,,,,
-   IMLup,/path/to/IMLup_cube.fits,144.5,0.0,4.5,6.0,240,-1.4:-0.2:0.2
+   TWHya,/path/to/TWHya_cube.fits,152.0,0.0,2.84,6.0,240,-1.4:-0.2:0.2
    #HD97048,/path/to/HD97048_cube.fits,2.84,0.0,4.55,,,
 
 Common parameters in ``tests2/config.py``
@@ -118,6 +118,37 @@ Fitting details
    before and after, ``success``, and ``nit`` are printed per target.
    Pixels whose mirror falls outside the cube are NaN in the
    ``_mirror.fits`` and ``_res.fits`` outputs.
+
+.. figure:: ../_static/_images/mirror_fit_geometry.png
+   :width: 100%
+
+   Geometry of the mirror fit for J1615 (exoALMA 12CO fiducial cube; fitted
+   ``vsys`` = 4.748 km/s, PA = 325.4 deg, ``x_cen`` = +0.052"). Blue circle:
+   fit region ``r <= r_eval``. Green line: mirror axis (disk minor axis).
+   Plus sign: origin. (a) Channel ``v = vsys - 0.60`` km/s with a point P and
+   its mirror P'. (b) Channel ``2 vsys - v`` (interpolated), where P' is
+   evaluated. (c) Schematic for a small field of half-width 6.39" (black
+   square) with the same PA: the old square region (dashed) and its mirror
+   image (shaded); a corner is mapped outside the field, whereas the circle is
+   mapped onto itself.
+
+The cost compares the intensity at each point P in channel ``v`` with that at
+the mirrored point P' in channel ``2 vsys - v`` (panels a and b); with the
+correct parameters, the pattern in (a) reflected across the green line
+coincides with (b). The mirrored channel usually falls between observed
+channels and is linearly interpolated, as in the fit. A square region aligned
+with RA/Dec is rotated by the reflection, so its corners leave a small field
+(panel c); before the fix these points were extrapolated from the edge noise,
+which could bias PA by several degrees. (The J1615 cube itself has a wide
+field of +-12.8", so panel c uses a smaller field.) A circle around the origin
+is mapped onto itself for any PA.
+
+The origin (center of the circle and reference of ``x_cen``) is the geometric
+center of the image array, not the FITS reference pixel ``CRPIX`` (they differ
+by half a pixel for CASA images). If the star is far from the array center,
+re-center the cube on the star first: ``x_cen`` only absorbs the offset
+perpendicular to the mirror axis. The figure is made with
+``docs/make_fit_geometry_figure.py --for-doc``.
 
 ``CHANNEL_MAP_PARAMS``
    Parameters for PDF channel map generation.
